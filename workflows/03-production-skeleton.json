@@ -1,0 +1,209 @@
+{
+  "name": "03 - Production vidéo - Squelette pédagogique",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Déclenchement manuel",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "channel",
+              "name": "channelId",
+              "value": "code",
+              "type": "string"
+            },
+            {
+              "id": "topic",
+              "name": "topic",
+              "value": "Pourquoi chmod 777 est dangereux",
+              "type": "string"
+            },
+            {
+              "id": "enabled",
+              "name": "publishingEnabled",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "input",
+      "name": "Entrée de test",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const x=$input.first().json; return [{json:{...x,jobId:`${new Date().toISOString().slice(0,10)}-${x.channelId}-demo`,status:'DRAFT',steps:['GENERATE_SCRIPT','VALIDATE_SCRIPT','CREATE_MEDIA','CREATE_VOICE','RENDER','HUMAN_REVIEW','PUBLISH']}}];"
+      },
+      "id": "job",
+      "name": "Créer le job",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "guard",
+              "leftValue": "={{ $json.publishingEnabled }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "guard",
+      "name": "Publication autorisée ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -40,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "blocked",
+              "name": "status",
+              "value": "REVIEW_REQUIRED",
+              "type": "string"
+            },
+            {
+              "id": "note",
+              "name": "note",
+              "value": "Squelette : ajouter ici la génération et la validation humaine.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "review",
+      "name": "Rester en validation",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "safe",
+              "name": "status",
+              "value": "BLOCKED_BY_SAFETY_GUARD",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "blocked",
+      "name": "Blocage de sécurité",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "Déclenchement manuel": {
+      "main": [
+        [
+          {
+            "node": "Entrée de test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrée de test": {
+      "main": [
+        [
+          {
+            "node": "Créer le job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer le job": {
+      "main": [
+        [
+          {
+            "node": "Publication autorisée ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publication autorisée ?": {
+      "main": [
+        [
+          {
+            "node": "Blocage de sécurité",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rester en validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Paris",
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

@@ -1,0 +1,48 @@
+{
+  "name": "02 - Gestionnaire d'erreurs - Modèle",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error",
+      "name": "Erreur d'un workflow",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item=>({json:{occurredAt:new Date().toISOString(),workflow:item.json.workflow?.name||'inconnu',executionUrl:item.json.execution?.url||'',message:item.json.execution?.error?.message||'Erreur inconnue',notificationSent:false}}));"
+      },
+      "id": "normalize",
+      "name": "Normaliser sans secret",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Erreur d'un workflow": {
+      "main": [
+        [
+          {
+            "node": "Normaliser sans secret",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Paris",
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

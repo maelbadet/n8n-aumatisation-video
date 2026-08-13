@@ -1,0 +1,115 @@
+{
+  "name": "01 - Planning quotidien - Démonstration",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Déclenchement manuel",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "date",
+              "name": "date",
+              "value": "={{ $now.setZone('Europe/Paris').toISODate() }}",
+              "type": "string"
+            },
+            {
+              "id": "channels",
+              "name": "channels",
+              "value": "=[{\"id\":\"code\",\"name\":\"Code en 30 secondes\",\"topic\":\"Une erreur de programmation expliquée simplement\",\"madeForKids\":false,\"destinations\":[\"youtube\",\"tiktok\"]},{\"id\":\"kids\",\"name\":\"La Boîte à Pourquoi\",\"topic\":\"Pourquoi le ciel change de couleur\",\"madeForKids\":true,\"destinations\":[\"youtube\"]},{\"id\":\"absurde\",\"name\":\"Bestiaire Bizarre\",\"topic\":\"Un pigeon avec des jambes humaines passe un entretien\",\"madeForKids\":false,\"destinations\":[\"youtube\",\"tiktok\"]},{\"id\":\"future\",\"name\":\"Et si demain…\",\"topic\":\"Et si Internet disparaissait pendant 24 heures\",\"madeForKids\":false,\"destinations\":[\"youtube\",\"tiktok\"]}]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "config",
+      "name": "Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $input.first().json; return cfg.channels.map((channel, index) => ({ json: { date: cfg.date, slot: index + 1, channel } }));"
+      },
+      "id": "split",
+      "name": "Créer les sujets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => { const c=item.json.channel; const slug=`${item.json.date}-${c.id}-${item.json.slot}`; return {json:{jobId:slug,status:'DRAFT',channelId:c.id,channelName:c.name,topic:c.topic,madeForKids:c.madeForKids,destinations:c.destinations,outputDirectory:`/files/jobs/${slug}`,publishingEnabled:false}};});"
+      },
+      "id": "draft",
+      "name": "Préparer les brouillons",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Déclenchement manuel": {
+      "main": [
+        [
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Créer les sujets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer les sujets": {
+      "main": [
+        [
+          {
+            "node": "Préparer les brouillons",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Paris",
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
